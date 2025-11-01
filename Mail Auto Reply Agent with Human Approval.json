@@ -1,0 +1,1002 @@
+{
+  "name": "Mail Auto Reply Agent with Human Approval",
+  "nodes": [
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"classifiedAs\": \"support\",\n  \"needsReply\": true,\n  \"important\": false\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -1840,
+        304
+      ],
+      "id": "28a76511-74d2-445a-980a-b1cf15c1fae1",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -2080,
+        304
+      ],
+      "id": "95caf5b1-6b41-469a-98f3-aba6e08f5564",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "wvLDVwBvDP6VQygN",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -1168,
+        320
+      ],
+      "id": "d25221e5-bb93-4075-a849-b87e21307cac",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "wvLDVwBvDP6VQygN",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"textEmailDraft\": \"Hello Jack...\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -928,
+        320
+      ],
+      "id": "6ec4d5c7-eafc-4c1a-bd37-87f1d2ebe0d5",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=From:{{ $('New Email Received').item.json.From }}\nTo:{{ $('New Email Received').item.json.To }}\nSubject:{{ $('New Email Received').item.json.Subject }}\nBody:{{ $('New Email Received').item.json.snippet }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a helpful assistant"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -1120,
+        96
+      ],
+      "id": "6e5ba5b6-6af4-47be-ac4c-b12747e77737",
+      "name": "AI Email Writer"
+    },
+    {
+      "parameters": {
+        "resource": "thread",
+        "operation": "reply",
+        "threadId": "={{ $('New Email Received').item.json.id }}",
+        "messageId": "={{ $('New Email Received').item.json.id }}",
+        "message": "={{ $json.responseValues.emailDraft.value }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -144,
+        96
+      ],
+      "id": "14dcb3c1-0c6d-42fc-a1c2-93584d690fd4",
+      "name": "Reply to sender",
+      "webhookId": "443f20ec-5ab0-4f30-a075-56d614a98d06",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "sKRbOxA0IZ51LhiZ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('New Email Received').item.json.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -1056,
+        320
+      ],
+      "id": "4e987f5e-963f-4df0-a51b-ab4e74685a4d",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -1952,
+        304
+      ],
+      "id": "520aea68-696a-4562-89d5-ab003d767250",
+      "name": "Simple Memory1"
+    },
+    {
+      "parameters": {},
+      "id": "b547532a-1dcc-449c-8fb8-ace83a5b443f",
+      "name": "No reply1",
+      "type": "n8n-nodes-base.noOp",
+      "position": [
+        -128,
+        352
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-5",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -1936,
+        832
+      ],
+      "id": "9c8b6cbe-7edd-4a15-baf1-55cf99ed2b02",
+      "name": "OpenRouter Chat Model2",
+      "credentials": {
+        "openRouterApi": {
+          "id": "wvLDVwBvDP6VQygN",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"textEmailDraft\": \"Hello Jack...\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -1744,
+        832
+      ],
+      "id": "83ebd08c-3212-449e-ac78-5a28533841bf",
+      "name": "Structured Output Parser2"
+    },
+    {
+      "parameters": {
+        "resource": "thread",
+        "operation": "reply",
+        "threadId": "={{ $('New Email Received').item.json.id }}",
+        "messageId": "={{ $('New Email Received').item.json.id }}",
+        "message": "={{ $json.responseValues.emailDraft.value }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -672,
+        576
+      ],
+      "id": "cc76eeb8-15f6-4fc0-aab7-cd2dafb831b9",
+      "name": "Reply to sender1",
+      "webhookId": "443f20ec-5ab0-4f30-a075-56d614a98d06",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "sKRbOxA0IZ51LhiZ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "92095512-9177-4354-a56e-af01924f8774",
+      "name": "No reply",
+      "type": "n8n-nodes-base.noOp",
+      "position": [
+        -672,
+        848
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour",
+              "minute": 20
+            },
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -2256,
+        96
+      ],
+      "id": "074ac287-aa5e-4d93-99d7-89d6709691c7",
+      "name": "New Email Received",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "sKRbOxA0IZ51LhiZ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Draft clean essage",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are a helpful email assistant analyzing the email received from the user.  \nPlease determine whether we need to reply and if you would flag it as important.  \nanalyze the email contents and classify the email into one of the following categories:  \n- Customer Support  \n- Partnership Inquiry  \n- Sales opportunity  \n- Transactional notification  \n- Promotion\n- meeting notice\n- Spam  \n- Personal\n- follow up of previous mail on same subject{{ $json.Subject }}\ndo not give any reasoning for your replies just give yes or no.allow replis to the follow up mail on same subject.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -2016,
+        96
+      ],
+      "id": "38e43890-ced1-4d2e-b650-6d7068a67e5d",
+      "name": "AI Mail Classifier"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.needsReply }}",
+                    "rightValue": "Yes",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "be96236c-2153-4bae-9c1e-29f11e0d9adb"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Needs reply"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ca2fb75b-2812-4d89-ac6c-313f264d5491",
+                    "leftValue": "={{ $json.output.important }}",
+                    "rightValue": "Yes",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Needs no reply"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -1680,
+        112
+      ],
+      "id": "f9b540d7-7c77-45eb-8381-1b100ec36716",
+      "name": "Reply Needed /Not"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f585b8b1-f58a-485a-91b4-517b5b1528ed",
+              "name": "=prompt",
+              "value": "You are a helpful email assistant. Please draft a reply to the email passed by the user. Match the writing style of the received email. If you cannot answer questions or draft a complete reply, incl. placeholders. A user will review your draft after this and can fill in more info. Incl. the body of the email only, we are responding within the thread.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1328,
+        96
+      ],
+      "id": "e2f61336-0220-4ad4-b306-c1267012531c",
+      "name": "Set Prompt to reply"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.response }}",
+                    "rightValue": "approved",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "c36ff80d-8643-49a3-9e68-3e45ecb52868"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "approved"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "259587d2-7bc2-4c26-bd1e-63faa3dca969",
+                    "leftValue": "={{ $json.response }}",
+                    "rightValue": "rejected",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Rejected "
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a712f24a-91db-427d-969c-3ebdec499cca",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "chat",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Retry"
+            }
+          ]
+        },
+        "options": {
+          "allMatchingOutputs": false
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -512,
+        256
+      ],
+      "id": "26e7df43-c725-43a2-b7c9-ccaf94ffe724",
+      "name": "Check approved/rejection/Retry"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a187e27d-6905-4305-b0a6-3034ad6d5918",
+              "name": "prompt",
+              "value": "=You are a helpful email assistant. Please re-draft a clear and contextually relevant reply to the email provided at {{ $json.gthLinkToReview }}. Ensure the tone and writing style match the received email, keeping the response aligned with the subject: {{ $('New Email Received').item.json.Subject }}.\n\nIf certain details are unavailable or questions cannot be fully answered, include appropriate placeholders for the user to fill in later. The reply should only contain the body text (no subject or greeting line), as we are responding within the same thread.\n\nAddress the sender by name (as mentioned in their email) at the beginning and include your own name at the end of the message.\n",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2256,
+        624
+      ],
+      "id": "959e5a8c-a4e6-41e8-b940-b1e4d06c60a2",
+      "name": "Rewrite Prompt"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Read the following details and re-draft a reply to the sender:\nSender:{{ $('New Email Received').item.json.From }}\nSubject:{{ $('New Email Received').item.json.Subject }}\nOriginal received mail:{{ $('New Email Received').item.json.snippet }}\nDraft reply:{{ $json.gthLinkToReview }}\n\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a helpful assistant"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -1920,
+        624
+      ],
+      "id": "1b05088d-3602-4930-903e-a70dc47dbbd7",
+      "name": "AI Re-Draft Reply"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.response }}",
+                    "rightValue": "approved",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "c36ff80d-8643-49a3-9e68-3e45ecb52868"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "approved"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "259587d2-7bc2-4c26-bd1e-63faa3dca969",
+                    "leftValue": "={{ $json.response }}",
+                    "rightValue": "rejected",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Rejected "
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a712f24a-91db-427d-969c-3ebdec499cca",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "chat",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Retry"
+            }
+          ]
+        },
+        "options": {
+          "allMatchingOutputs": false
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -1040,
+        736
+      ],
+      "id": "23a55f27-24ff-4582-ae09-d033d6cdc624",
+      "name": "Check approved/rejected/review"
+    },
+    {
+      "parameters": {
+        "reviewTemplateID": {
+          "__rl": true,
+          "value": "FXemRidEYnwxsbT8Mwr5",
+          "mode": "list",
+          "cachedResultName": "Email Smart Reply (FXemRidEYnwxsbT8Mwr5)"
+        },
+        "fields": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "sender": "={{ $('New Email Received').item.json.From }}",
+            "email": "={{ $('New Email Received').item.json.snippet }}",
+            "emailDraft": "={{ $json.output.textEmailDraft }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "type": "string",
+              "id": "sender",
+              "displayName": "sender (textShort)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "type": "string",
+              "id": "email",
+              "displayName": "email (emailHtml)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "type": "string",
+              "id": "emailDraft",
+              "displayName": "emailDraft (text)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "additionalFields": {}
+      },
+      "type": "@gotohuman/n8n-nodes-gotohuman.gotoHuman",
+      "typeVersion": 1,
+      "position": [
+        -752,
+        96
+      ],
+      "id": "8d17ce7f-c35a-4122-9cf4-4d68e637d136",
+      "name": "Send review request and wait for response",
+      "webhookId": "38b0fee5-9a22-4cf4-8c49-0f3b644b1bf4",
+      "credentials": {
+        "gotoHumanApi": {
+          "id": "NGwSRtKh87ozOYHh",
+          "name": "gotoHuman account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "reviewTemplateID": {
+          "__rl": true,
+          "value": "FXemRidEYnwxsbT8Mwr5",
+          "mode": "list",
+          "cachedResultName": "Email Smart Reply (FXemRidEYnwxsbT8Mwr5)"
+        },
+        "fields": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "sender": "={{ $('New Email Received').item.json.From }}",
+            "email": "={{ $('New Email Received').item.json.snippet }}",
+            "emailDraft": "={{ $json.output.textEmailDraft }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "type": "string",
+              "id": "sender",
+              "displayName": "sender (textShort)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "type": "string",
+              "id": "email",
+              "displayName": "email (emailHtml)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "type": "string",
+              "id": "emailDraft",
+              "displayName": "emailDraft (text)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "additionalFields": {}
+      },
+      "type": "@gotohuman/n8n-nodes-gotohuman.gotoHuman",
+      "typeVersion": 1,
+      "position": [
+        -1424,
+        624
+      ],
+      "id": "37791869-23b3-4048-b672-65439d2331ed",
+      "name": "Send review request and wait for response1",
+      "webhookId": "38b0fee5-9a22-4cf4-8c49-0f3b644b1bf4",
+      "credentials": {
+        "gotoHumanApi": {
+          "id": "NGwSRtKh87ozOYHh",
+          "name": "gotoHuman account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 576,
+        "width": 2592,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2480,
+        -64
+      ],
+      "typeVersion": 1,
+      "id": "cb7c743c-4100-4bbc-890c-c4d3e77ab05d",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 576,
+        "width": 2608,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2480,
+        544
+      ],
+      "typeVersion": 1,
+      "id": "34800774-bf7d-4e62-9706-d6646e70f79b",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Mail Classifier",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Mail Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Email Writer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Email Writer",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Email Writer",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Mail Classifier",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Re-Draft Reply",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Re-Draft Reply",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New Email Received": {
+      "main": [
+        [
+          {
+            "node": "AI Mail Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Mail Classifier": {
+      "main": [
+        [
+          {
+            "node": "Reply Needed /Not",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply Needed /Not": {
+      "main": [
+        [
+          {
+            "node": "Set Prompt to reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Prompt to reply": {
+      "main": [
+        [
+          {
+            "node": "AI Email Writer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check approved/rejection/Retry": {
+      "main": [
+        [
+          {
+            "node": "Reply to sender",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No reply1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rewrite Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rewrite Prompt": {
+      "main": [
+        [
+          {
+            "node": "AI Re-Draft Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check approved/rejected/review": {
+      "main": [
+        [
+          {
+            "node": "Reply to sender1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rewrite Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Email Writer": {
+      "main": [
+        [
+          {
+            "node": "Send review request and wait for response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send review request and wait for response": {
+      "main": [
+        [
+          {
+            "node": "Check approved/rejection/Retry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Re-Draft Reply": {
+      "main": [
+        [
+          {
+            "node": "Send review request and wait for response1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send review request and wait for response1": {
+      "main": [
+        [
+          {
+            "node": "Check approved/rejected/review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "97ae527b-55b0-4904-9cef-8f1a7c3ec46f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "46ed7199f5819d8460351000d7a8088188a5a36cd3262dfcf28b9b96c6271377"
+  },
+  "id": "D9luzVq31nbUUmMC",
+  "tags": []
+}
